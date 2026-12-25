@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LogiHub MCP Client</title>
+  <link rel="icon" href="logo.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="brand">
+      <img src="logo.svg" alt="" width="40" height="40">
+      <div><strong>LogiHub</strong><span>MCP Client</span></div>
+      <span id="pill" class="pill">Not connected</span>
+    </div>
+
+    <div class="hero-grid">
+      <div>
+        <h1>Shipping data,<br>ready for any AI.</h1>
+        <p>LogiHub exposes its order tracking and label APIs as MCP tools. This page is a small MCP client: it connects, finds the tools and runs them, the same way Claude or Cursor would.</p>
+      </div>
+
+      <!-- Request path. The dots move while a request is running. -->
+      <svg id="flow" class="flow" viewBox="0 0 560 250" role="img" aria-label="This page calls the MCP server, which reads the database and the courier API">
+        <path class="line" d="M150 125H215"/>
+        <path class="line" d="M355 125H380V60H410"/>
+        <path class="line" d="M355 125H380V190H410"/>
+        <path class="pulse" d="M150 125H215"/>
+        <path class="pulse" d="M355 125H380V60H410"/>
+        <path class="pulse" d="M355 125H380V190H410"/>
+        <g class="node"><rect x="10" y="85" width="140" height="80" rx="14"/><text x="80" y="121">This page</text><text class="sub" x="80" y="142">MCP client</text></g>
+        <g class="node main"><rect x="215" y="75" width="140" height="100" rx="14"/><text x="285" y="121">LogiHub</text><text class="sub" x="285" y="142">MCP server</text></g>
+        <g class="node"><rect x="410" y="25" width="140" height="70" rx="14"/><text x="480" y="57">PostgreSQL</text><text class="sub" x="480" y="77">orders</text></g>
+        <g class="node"><rect x="410" y="155" width="140" height="70" rx="14"/><text x="480" y="187">Courier API</text><text class="sub" x="480" y="207">tracking, labels</text></g>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<main class="wrap layout">
+  <div class="stack">
+
+    <section class="card">
+      <h2>1. Connect</h2>
+      <form id="connect">
+        <label>Server URL <input id="url" type="url" required value="http://localhost:2000/mcp"></label>
+        <label>Access token <input id="token" type="password" required autocomplete="off" placeholder="MCP_ADMIN_TOKEN from the backend .env"></label>
+        <button>Connect</button>
+      </form>
+      <p id="connectMsg" class="msg" role="status">Sends <code>initialize</code>, then <code>tools/list</code>.</p>
+    </section>
+
+    <section class="card" id="toolsCard" hidden>
+      <h2>2. Pick a tool</h2>
+      <div id="tools" class="tools"></div>
+      <form id="call"></form>
+    </section>
+
+    <section class="card" id="resultCard" hidden aria-live="polite">
+      <h2>3. Result</h2>
+      <div id="result"></div>
+    </section>
+  </div>
+
+  <aside class="console">
+    <div class="console-head"><h2>Live MCP messages</h2><button id="clear" type="button">Clear</button></div>
+    <div id="log"><p class="empty">Connect to see each request and response here.</p></div>
+  </aside>
+</main>
+
+<section class="wrap info">
+  <article><code>initialize</code><h3>Say hello</h3><p>Client and server agree on the protocol version. The token is checked on this and every later request.</p></article>
+  <article><code>tools/list</code><h3>Discover</h3><p>The server describes its tools and their inputs. The tools and forms above are built from this reply.</p></article>
+  <article><code>tools/call</code><h3>Run</h3><p>The server runs the function and returns data. With an AI app, the model chooses the tool. Here, you do.</p></article>
+</section>
+
+<script src="app.js"></script>
+</body>
+</html>
